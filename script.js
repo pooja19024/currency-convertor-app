@@ -1,5 +1,5 @@
 const BASE_URL =
-  "https://latest.currency-api.pages.dev/v1/currencies"
+  "https://latest.currency-api.pages.dev/v1/currencies";
 
 
 const dropdowns=document.querySelectorAll(".dropdown select");  //accessing the select in dropdown.
@@ -26,12 +26,12 @@ for (let select of dropdowns) {
   }
 
   // Update Flag When Dropdown Changes
-   select.addEventListener("change",(evt) => {
+   select.addEventListener("change" , (evt) => {
     updateFlag(evt.target);
    });
 }
 
-
+// update exchange rate
 const updateExchangeRate =  async () => {
   let amount = document.querySelector(".amount input");
   let amtVal = amount.value;
@@ -39,14 +39,20 @@ const updateExchangeRate =  async () => {
     amtVal = 1;
     amount.value = "1";
   }
-  const URL =`${BASE_URL}/${fromCurr.value.toLowerCase()}/${toCurr.value.toLowerCase()}.json`;
-  let response = await fetch(URL);
-  let data =await response.json();
-  let rate = data[toCurr.value.toLowerCase()];
 
-  let finalAmount = amtVal * rate ;
+  const URL =`${BASE_URL}/${fromCurr.value.toLowerCase()}.json`;
+  try {
+  let response = await fetch(URL);
+  let data = await response.json();
+  let rate = data[fromCurr.value.toLowerCase()][toCurr.value.toLowerCase()];
+
+  let finalAmount = (amtVal * rate).toFixed(2) ;
   msg.innerText = `${amtVal} ${fromCurr.value} = ${finalAmount} ${toCurr.value}`;
-};
+  } catch (error) {
+  msg.innerText = "Error fetching exchannge rate. Try again!";
+  }
+}; 
+
 
 //The updateFlag() Function
 const updateFlag = (element) => {
@@ -57,7 +63,7 @@ const updateFlag = (element) => {
   img.src = newSrc;
 };
 
-
+// event listeners
 btn.addEventListener("click" ,(evt) => {
   evt.preventDefault();
   updateExchangeRate();
